@@ -1,12 +1,19 @@
+import streamlit as st
 import faiss
 import numpy as np
 
 from utils.embeddings import create_embeddings
 
 
+# -------------------------------------------------
+# Create FAISS Vector Store (Cached)
+# -------------------------------------------------
+@st.cache_resource
 def create_vector_store(embeddings):
     """
     Creates a FAISS index using Cosine Similarity.
+    This function is cached so that the FAISS index
+    is created only once for the same embeddings.
     """
 
     # Convert embeddings to float32
@@ -18,7 +25,7 @@ def create_vector_store(embeddings):
     # Get embedding dimension
     dimension = embeddings.shape[1]
 
-    # Create FAISS index using Inner Product
+    # Create FAISS Index (Inner Product = Cosine Similarity after normalization)
     index = faiss.IndexFlatIP(dimension)
 
     # Add embeddings to the index
@@ -29,7 +36,8 @@ def create_vector_store(embeddings):
 
 def search_similar_chunks(question, index, chunks, k=5):
     """
-    Searches the FAISS index and returns the top-k most relevant chunks.
+    Searches the FAISS index and returns the top-k
+    most relevant chunks along with their similarity scores.
     """
 
     # Convert question into embedding
@@ -44,11 +52,15 @@ def search_similar_chunks(question, index, chunks, k=5):
     # Search the FAISS index
     distances, indices = index.search(question_embedding, k)
 
-    # Retrieve corresponding chunks
     retrieved_chunks = []
+    similarity_scores = []
 
-    for idx in indices[0]:
+    for score, idx in zip(distances[0], indices[0]):
+
         if 0 <= idx < len(chunks):
+
             retrieved_chunks.append(chunks[idx])
 
-    return retrieved_chunks
+            similarity_scores.append(float(score))
+
+    return retrieved_chunks, similarity_scores

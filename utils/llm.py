@@ -7,7 +7,7 @@ from groq import Groq
 # --------------------------------------------------
 load_dotenv()
 
-# Read Groq API Key from .env
+# Read Groq API Key
 api_key = os.getenv("GROQ_API_KEY")
 
 # Create Groq Client
@@ -15,7 +15,7 @@ client = Groq(api_key=api_key)
 
 
 # --------------------------------------------------
-# Function to Generate Answer using Retrieved Context
+# Generate Answer
 # --------------------------------------------------
 def generate_answer(context, question):
     """
@@ -23,23 +23,44 @@ def generate_answer(context, question):
     """
 
     prompt = f"""
-You are an AI Research Assistant.
+You are an intelligent AI Research Paper Assistant.
 
-Answer the user's question ONLY using the context provided below.
+Your job is to answer questions ONLY using the provided research paper context.
 
-If the answer is not available in the context, reply exactly:
+=========================
+INSTRUCTIONS
+=========================
 
+1. Use ONLY the information present in the context.
+
+2. Do NOT use your own knowledge.
+
+3. If the answer is not available in the context, respond exactly with:
 "I couldn't find this information in the uploaded research paper."
 
--------------------------
-Context:
-{context}
--------------------------
+4. Keep the answer clear, professional, and concise.
 
-Question:
+5. If the answer contains multiple points, present them as bullet points.
+
+6. Do not invent facts or make assumptions.
+
+7. Explain technical concepts in simple language whenever possible.
+
+=========================
+RESEARCH PAPER CONTEXT
+=========================
+
+{context}
+
+=========================
+USER QUESTION
+=========================
+
 {question}
 
-Answer:
+=========================
+ANSWER
+=========================
 """
 
     response = client.chat.completions.create(
@@ -47,7 +68,10 @@ Answer:
         messages=[
             {
                 "role": "system",
-                "content": "You are a helpful AI Research Assistant."
+                "content": (
+                    "You are an expert AI Research Assistant. "
+                    "Your answers must always be based only on the provided context."
+                )
             },
             {
                 "role": "user",

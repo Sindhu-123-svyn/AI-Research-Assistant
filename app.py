@@ -16,6 +16,12 @@ st.set_page_config(
 )
 
 # -----------------------------
+# Chat History Initialization
+# -----------------------------
+if "chat_history" not in st.session_state:
+    st.session_state.chat_history = []
+
+# -----------------------------
 # Title
 # -----------------------------
 st.title("📄 AI Research Paper Assistant")
@@ -132,12 +138,13 @@ if uploaded_file is not None:
                 ):
                     retrieved_chunks = chunks[:5]
 
+                    similarity_scores = [1.0] * len(retrieved_chunks)
+
                 else:
-                    retrieved_chunks = search_similar_chunks(
+                    retrieved_chunks, similarity_scores = search_similar_chunks(
                         question,
                         index,
-                        chunks
-                    )
+                        chunks)
 
                 # Combine retrieved chunks
                 context = "\n\n".join(retrieved_chunks)
@@ -148,13 +155,46 @@ if uploaded_file is not None:
                     question
                 )
 
-            # Display Answer
-            st.subheader("🤖 AI Answer")
-            st.markdown(answer)
+                # Save chat history
+                st.session_state.chat_history.append(
+                    {
+                        "question": question,
+                        "answer": answer,
+                        "chunks": retrieved_chunks,
+                        "scores": similarity_scores
+                    }
+                )
 
-            # Display Retrieved Context
-            st.subheader("📄 Retrieved Context")
+    # =====================================================
+    # DISPLAY CHAT HISTORY
+    # =====================================================
 
-            for i, chunk in enumerate(retrieved_chunks):
-                with st.expander(f"Retrieved Chunk {i+1}"):
-                    st.write(chunk)
+    if st.button("🗑️ Clear Chat"):
+        st.session_state.chat_history = []
+        st.rerun()
+    if len(st.session_state.chat_history) > 0:
+
+        st.divider()
+        st.header("💬 Chat History")
+
+        for chat in st.session_state.chat_history:
+
+            with st.chat_message("user"):
+                st.write(chat["question"])
+
+            with st.chat_message("assistant"):
+
+                st.markdown(chat["answer"])
+
+                with st.expander("📚 View Retrieved Chunks"):
+
+                    for i, (chunk, score) in enumerate(
+                        zip(chat["chunks"], chat["scores"])
+                        ):
+                        st.markdown(f"### 📄 Chunk {i+1}")
+                        # Display similarity as percentage
+                        st.metric(
+                            label="🎯 Similarity",
+                            value=f"{score * 100:.1f}%")
+                        st.write(chunk)
+                        st.markdown("---")
