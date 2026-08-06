@@ -97,7 +97,7 @@ Follow these steps to get a local copy of the AI Research Paper Assistant up and
 1. **Clone the repository**
 
 ```bash
-git clone git clone https://github.com/Sindhu-123-svyn/AI-Research-Assistant.git
+git clone https://github.com/Sindhu-123-svyn/AI-Research-Assistant.git
 ```
 
 2. **Change directory**
@@ -165,33 +165,23 @@ Visual previews are essential for recruiter-friendly repositories. Replace these
 
 - **Home Screen**
 
-```markdown
 ![Home Screen](assets/home-screen.png)
-```
 
 - **Upload PDF**
 
-```markdown
 ![Upload PDF](assets/upload-pdf.png)
-```
 
 - **Dashboard**
 
-```markdown
 ![Dashboard](assets/dashboard.png)
-```
 
 - **AI Answer**
 
-```markdown
 ![AI Answer](assets/ai-answer.png)
-```
 
 - **Retrieved Sources**
 
-```markdown
 ![Retrieved Sources](assets/retrieved-sources.png)
-```
 
 ---
 
